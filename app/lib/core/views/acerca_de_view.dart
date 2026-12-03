@@ -71,7 +71,7 @@ class _AcercaDeViewState extends State<AcercaDeView> {
                         ),
                         const Divider(height: 32),
                         const Text(
-                          'Examen U3 · Entrega inicial',
+                          'Examen U3 · Entrega actualizada',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
