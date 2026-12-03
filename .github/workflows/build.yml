@@ -122,9 +122,17 @@ jobs:
           fi
           keytool -exportcert -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD -file "$RUNNER_TEMP/upload-cert.der"
           expected=$(sha256sum "$RUNNER_TEMP/upload-cert.der" | cut -d ' ' -f 1)
-          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-cert.txt")
-          test -n "$actual"
-          test "$expected" = "$actual"
+          # Build Tools puede usar Signer #1, V2 Signer o V3 Signer.
+          # Comparar los certificados únicos permite que V2/V3 repitan la misma firma.
+          actual=$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-cert.txt" | tr '[:upper:]' '[:lower:]' | sort -u)
+          if [[ ! "$actual" =~ ^[0-9a-f]{64}$ ]]; then
+            echo '::error::No se obtuvo una única huella SHA-256 válida del APK.'
+            exit 1
+          fi
+          if [ "$expected" != "$actual" ]; then
+            echo '::error::El certificado del APK no coincide con el keystore de subida.'
+            exit 1
+          fi
           echo 'Certificado del APK coincide con el keystore de subida.'
       - name: Preparar artefactos y huellas SHA-256
         run: |
